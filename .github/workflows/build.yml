@@ -1,0 +1,32 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install AArch64 toolchain
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+
+    - name: Build
+      run: make
+
+    - name: Test
+      run: make test
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: bl33_stub
+        path: bl33_stub.bin
